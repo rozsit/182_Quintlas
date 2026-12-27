@@ -39,8 +39,10 @@ class ResultMap(ZoomableMap):
         for code, polygons in self._world.shapes.items():
             for rings in polygons:
                 self._add_polygon(rings, border, self._color_of(code))
+        # a dot is only needed where a tiny country has a result to show
         for code, (x, y) in self._world.dots.items():
-            self._add_dot(x, y, DOT_RADIUS, border, self._color_of(code))
+            if code in self._results:
+                self._add_dot(x, y, DOT_RADIUS, border, self._color_of(code))
 
     def _color_of(self, code: str) -> QColor:
         colors = {True: self._colors.success, False: self._colors.error}

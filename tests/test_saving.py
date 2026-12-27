@@ -7,7 +7,7 @@ from datetime import date, datetime
 import pytest
 from PySide6.QtCore import QPoint, Qt
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QApplication
+from PySide6.QtWidgets import QApplication, QGraphicsEllipseItem
 
 from quintlas.config.high_scores import PLACES, HighScore, HighScoreStore
 from quintlas.config.save_store import MAX_SAVED_GAMES, SavedGame, SaveStore
@@ -214,3 +214,14 @@ def test_result_map_shows_every_region(window, countries):
         session.state.results = {session.state.order[0]: True, session.state.order[1]: False}
         window.result.show_result(session, None)
         assert window.result.map.transform().m11() > 0
+
+
+def test_only_tiny_countries_with_a_result_get_a_dot(window):
+    def count_dots():
+        items = window.result.map.scene().items()
+        return sum(isinstance(item, QGraphicsEllipseItem) for item in items)
+
+    window.result.map.show_results({}, None)
+    assert count_dots() == 0
+    window.result.map.show_results({"MT": True, "VA": False, "FR": True}, None)
+    assert count_dots() == 2
