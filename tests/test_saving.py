@@ -5,7 +5,7 @@ import random
 from datetime import date, datetime
 
 import pytest
-from PySide6.QtCore import QEvent, Qt
+from PySide6.QtCore import QPoint, Qt
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 
@@ -13,6 +13,7 @@ from quintlas.config.high_scores import PLACES, HighScore, HighScoreStore
 from quintlas.config.save_store import MAX_SAVED_GAMES, SavedGame, SaveStore
 from quintlas.core.session import WORLD, GameSession
 from quintlas.gui import main_window
+from quintlas.gui.screens import menu_screen
 from quintlas.gui.texts import short_date
 
 
@@ -29,6 +30,12 @@ def click(widget) -> None:
 def answer(window, right=True) -> None:
     index = window._session.question.right_index
     click(window.game.question_panel.cards[index if right else (index + 1) % 3])
+
+
+@pytest.fixture(autouse=True)
+def no_mouse(monkeypatch):
+    """The real mouse must not open or close the lists during the tests."""
+    monkeypatch.setattr(menu_screen, "HOVER_CHECK_MS", 10_000_000)
 
 
 def lose(window) -> None:
@@ -135,19 +142,37 @@ def test_finished_game_moves_to_the_high_scores(window, store):
     assert not window.menu.buttons["continue"].isEnabled()
 
 
-def test_menu_lists_open_by_pointing_and_stay_open(window, store):
+def test_menu_list_is_open_only_while_the_mouse_is_there(window, store, monkeypatch):
     menu = window.menu
     window.start_game("Tamás", "Europe")
     click(window.game.header._buttons["pause"])
     click(window.game.message.buttons["Main menu"])
+    QApplication.processEvents()
+    menu._hover_timer.stop()  # the test moves the mouse and the time
 
-    QApplication.sendEvent(menu.buttons["continue"], QEvent(QEvent.Type.Enter))
-    assert menu.open_name == "continue"
-    # passing over the other button on the way must not change the list
-    QApplication.sendEvent(menu.buttons["high_scores"], QEvent(QEvent.Type.Enter))
-    assert menu.open_name == "continue"
-    click(menu.buttons["high_scores"])
-    assert menu.open_name == "high_scores"
+    now = [0.0]
+    monkeypatch.setattr(menu_screen.time, "monotonic", lambda: now[0])
+
+    def stay(point, seconds):
+        monkeypatch.setattr(menu_screen.QCursor, "pos",
+                            staticmethod(lambda: menu.mapToGlobal(point)))
+        menu._check_mouse()
+        now[0] += seconds
+        menu._check_mouse()
+        return menu.open_name
+
+    on_continue = menu.buttons["continue"].geometry().center()
+    on_scores = menu.buttons["high_scores"].geometry().center()
+    on_list = menu._stack.geometry().center()
+    outside = QPoint(5, 5)
+
+    assert stay(on_list, 1) == ""  # over the world map nothing opens
+    assert stay(on_continue, 0.2) == "continue"
+    assert stay(on_scores, 0.2) == "continue"  # only crossing it
+    assert stay(on_list, 10) == "continue"
+    assert stay(on_scores, 0.5) == "high_scores"
+    assert stay(outside, 0.2) == "high_scores"  # a short slip
+    assert stay(outside, 0.5) == ""
 
 
 def test_deleting_asks_first(window, store, monkeypatch):

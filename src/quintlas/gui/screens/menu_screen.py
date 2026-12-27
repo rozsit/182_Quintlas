@@ -1,14 +1,18 @@
 """Main menu: fixed buttons on the left, saved games or high scores on the right."""
 
-from PySide6.QtCore import QEvent, QObject, QSize, Qt, Signal
+import time
+
+from PySide6.QtCore import QPoint, QRect, QSize, Qt, QTimer, Signal
+from PySide6.QtGui import QCursor, QHideEvent, QShowEvent
 from PySide6.QtWidgets import (
-    QHBoxLayout, QLabel, QPushButton, QStackedWidget, QVBoxLayout, QWidget,
+    QApplication, QHBoxLayout, QLabel, QPushButton, QStackedWidget, QVBoxLayout, QWidget,
 )
 
 from quintlas import __app_name__
 from quintlas.config.high_scores import HighScoreStore
 from quintlas.config.save_store import SavedGame
 from quintlas.data.map_data import WorldMapData
+from quintlas.gui.hover_tracker import HoverTracker
 from quintlas.gui.icons import icon
 from quintlas.gui.theme.colors import ThemeColors
 from quintlas.gui.widgets.high_score_panel import HighScorePanel
@@ -16,6 +20,8 @@ from quintlas.gui.widgets.result_map import ResultMap
 from quintlas.gui.widgets.saved_game_list import SavedGameList
 
 BUTTON_WIDTH = 250
+COLUMN_GAP = 32
+HOVER_CHECK_MS = 50
 PANELS = {"continue": "Continue", "high_scores": "High scores"}
 
 
@@ -45,7 +51,6 @@ class MenuScreen(QWidget):
         }
         for name in PANELS:
             self.buttons[name].setCheckable(True)  # shows which list is open
-            self.buttons[name].installEventFilter(self)
 
         self.saved_games = SavedGameList(self)
         self.saved_games.game_clicked.connect(self.game_chosen)
@@ -62,6 +67,11 @@ class MenuScreen(QWidget):
         self._create_layout()
         self.set_colors(colors)
 
+        self._hover = HoverTracker()
+        self._hover_timer = QTimer(self)
+        self._hover_timer.setInterval(HOVER_CHECK_MS)
+        self._hover_timer.timeout.connect(self._check_mouse)
+
     # --- called from outside -----------------------------------------------
 
     def refresh(self, games: list[SavedGame], region: str) -> None:
@@ -74,11 +84,13 @@ class MenuScreen(QWidget):
             self.close_panel()
 
     def open_panel(self, name: str) -> None:
+        self._hover.set_current(name)
         if name == "high_scores":
             self.scores.show_region(self._region)
         self._show_page(name)
 
     def close_panel(self) -> None:
+        self._hover.set_current("")
         self._show_page("")
 
     @property
@@ -96,14 +108,33 @@ class MenuScreen(QWidget):
 
     # --- helpers -----------------------------------------------------------
 
-    def eventFilter(self, watched: QObject, event: QEvent) -> bool:
-        # pointing at the button is enough to open its list, but an open list
-        # only changes with a click, so the way to it is safe
-        if event.type() == QEvent.Type.Enter and not self.open_name:
-            name = next(name for name in PANELS if self.buttons[name] is watched)
-            if watched.isEnabled():
-                self.open_panel(name)
-        return super().eventFilter(watched, event)
+    def showEvent(self, event: QShowEvent) -> None:
+        super().showEvent(event)
+        self._hover_timer.start()
+
+    def hideEvent(self, event: QHideEvent) -> None:
+        super().hideEvent(event)
+        self._hover_timer.stop()
+
+    def _check_mouse(self) -> None:
+        # the region list and the delete question are windows of their own,
+        # the list below them must stay open
+        if QApplication.activePopupWidget() or QApplication.activeModalWidget():
+            return
+        name = self._hover.update(self._zone_at(self.mapFromGlobal(QCursor.pos())),
+                                  time.monotonic())
+        if name != self.open_name:
+            self.open_panel(name) if name else self.close_panel()
+
+    def _zone_at(self, position: QPoint) -> str:
+        """The list that belongs to this point: its button or the open list itself."""
+        for name in PANELS:
+            button = self.buttons[name]
+            if button.isEnabled() and button.geometry().contains(position):
+                return name
+        # the gap between the two columns counts as well
+        list_area: QRect = self._stack.geometry().adjusted(-COLUMN_GAP, 0, 0, 0)
+        return self.open_name if list_area.contains(position) else ""
 
     def _show_page(self, name: str) -> None:
         self._stack.setCurrentWidget(self._pages[name])
@@ -148,7 +179,7 @@ class MenuScreen(QWidget):
             self._stack.addWidget(page)
 
         columns = QHBoxLayout()
-        columns.setSpacing(32)
+        columns.setSpacing(COLUMN_GAP)
         columns.addLayout(menu)
         columns.addWidget(self._stack, stretch=1)
         layout = QVBoxLayout(self)
