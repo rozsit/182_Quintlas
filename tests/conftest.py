@@ -13,3 +13,10 @@ def app():
     from quintlas.app import create_app
 
     return create_app(["quintlas"])
+
+
+@pytest.fixture(scope="session")
+def countries():
+    from quintlas.data.repository import CountryRepository
+
+    return CountryRepository.load()

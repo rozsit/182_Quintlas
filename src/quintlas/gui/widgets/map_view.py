@@ -44,6 +44,7 @@ class MapView(QGraphicsView):
         self._colors = colors
         self.setBackgroundBrush(QColor(colors.map_sea))
         self._controls.setStyleSheet(
+            "QWidget { background: transparent; }"
             f"QToolButton {{ background: {colors.surface_alt}; border-radius: 8px;"
             f" border: 1px solid {colors.border}; }}"
             f"QToolButton:hover {{ border-color: {colors.accent}; }}")

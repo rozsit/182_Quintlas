@@ -1,14 +1,5 @@
 """The prepared country data is complete and follows the rules of the game."""
 
-import pytest
-
-from quintlas.data.repository import CountryRepository
-
-
-@pytest.fixture(scope="module")
-def countries() -> CountryRepository:
-    return CountryRepository.load()
-
 
 def test_every_place_is_there(countries):
     assert len(countries) == 207

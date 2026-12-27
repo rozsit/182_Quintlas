@@ -10,12 +10,6 @@ from quintlas.core.countdown import Countdown
 from quintlas.core.question_maker import QuestionMaker
 from quintlas.core.rules import speed_bonus
 from quintlas.core.session import WORLD, GameSession, GameState, GameStatus
-from quintlas.data.repository import CountryRepository
-
-
-@pytest.fixture(scope="module")
-def countries() -> CountryRepository:
-    return CountryRepository.load()
 
 
 @pytest.fixture

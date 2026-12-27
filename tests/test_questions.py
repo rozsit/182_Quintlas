@@ -7,12 +7,6 @@ import pytest
 from quintlas.core.population import format_population, population_options
 from quintlas.core.question import Question, QuestionKind
 from quintlas.core.question_maker import CONFUSING_CURRENCIES, QuestionMaker
-from quintlas.data.repository import CountryRepository
-
-
-@pytest.fixture(scope="module")
-def countries() -> CountryRepository:
-    return CountryRepository.load()
 
 
 @pytest.fixture(scope="module")
