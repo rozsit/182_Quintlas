@@ -3,10 +3,12 @@
 import ctypes
 import sys
 
+from PySide6.QtCore import QTimer
 from PySide6.QtWidgets import QApplication
 
 from quintlas import __app_name__, __version__
 from quintlas.config.paths import user_dir
+from quintlas.data.map_data import MapData
 from quintlas.data.repository import CountryRepository
 from quintlas.gui.main_window import MainWindow
 from quintlas.gui.theme.theme_manager import ThemeManager
@@ -30,4 +32,8 @@ def run() -> int:
     window = MainWindow(CountryRepository.load(), ThemeManager(app), user_dir())
     window.show_menu()
     window.open()
+    if "--check" in sys.argv:
+        # used by packaging/build.py: everything is loaded, that was the test
+        window.game.map_view.show_map(MapData.load("HU"))
+        QTimer.singleShot(1000, app.quit)
     return app.exec()

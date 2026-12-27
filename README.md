@@ -4,10 +4,26 @@
 
 <h1 align="center">Quintlas</h1>
 
-A free world geography quiz for Windows and macOS. A country lights up on the map,
-and you answer five questions about it: name, capital, flag, currency and population.
+<p align="center">
+  A free geography quiz: a country lights up on the map,<br>
+  and you answer five questions about it.
+</p>
 
-> **Status:** in development.
+<p align="center">
+  <img alt="Version" src="https://img.shields.io/badge/version-1.0.0-22A268">
+  <img alt="License" src="https://img.shields.io/badge/license-GPL--3.0-blue">
+  <img alt="Python" src="https://img.shields.io/badge/python-3.15-3776AB">
+  <img alt="Platforms" src="https://img.shields.io/badge/platforms-Windows%20%7C%20macOS-lightgrey">
+</p>
+
+![A question about the flag of Hungary](docs/screenshots/question.png)
+
+Name, capital, flag, currency and population: five questions about each of 207 countries
+and territories. Quintlas is a tribute to the geography quizzes of the Commodore 64.
+
+| Main menu | End of the game |
+|---|---|
+| ![Main menu](docs/screenshots/menu.png) | ![Result with the colored map](docs/screenshots/result.png) |
 
 ## How to play
 
@@ -19,12 +35,28 @@ and you answer five questions about it: name, capital, flag, currency and popula
 - The game is saved after every step, up to five games can wait to be continued. A finished
   game moves to the high scores.
 
+## Installation
+
+### Windows
+
+1. Download `Quintlas-1.0.0-setup.exe` from the [Releases](../../releases) page.
+2. Run it. No administrator rights are needed.
+
+> The installer is not digitally signed, so Windows SmartScreen may show
+> *"Windows protected your PC"*. Click **More info → Run anyway**.
+
+### macOS
+
+There is no ready-made package, but the game runs from source, see below.
+
 ## Running from source
 
 Requirements: [Miniconda](https://docs.conda.io/en/latest/miniconda.html) (or any Python 3.15).
 On a Mac, macOS 14 or newer is needed.
 
 ```bash
+git clone https://github.com/rozsit/182_Quintlas.git
+cd 182_Quintlas
 conda env create -f environment.yml
 conda activate quintlas
 python main.py
@@ -38,6 +70,17 @@ Settings, saved games and high scores are kept in `%LOCALAPPDATA%\Quintlas`
 ```bash
 pytest
 ```
+
+## Building the installer
+
+With [Inno Setup 6](https://jrsoftware.org/isdl.php) installed, on Windows:
+
+```bash
+python packaging/build.py
+```
+
+The results are `dist/Quintlas/Quintlas.exe` and
+`dist/installer/Quintlas-<version>-setup.exe`.
 
 ## Country data
 
@@ -84,6 +127,21 @@ The sound effects and the icon are made by `scripts/build_sounds.py` and
   and Vatican City are missing there and were added by hand.
 - **Flags** that are almost identical, such as Romania and Chad, never appear in the same
   question.
+
+## Project structure
+
+```
+main.py             entry point
+src/quintlas/
+  core/             rules, questions, scoring; works without any window
+  data/             loading the countries and the maps
+  config/           settings, saved games, high scores
+  gui/              PySide6 screens, widgets, dialogs, themes
+resources/          prepared data, maps, flags, sounds, icons
+scripts/            tools that make the files in resources
+packaging/          PyInstaller spec, Inno Setup script, build script
+tests/              pytest suite
+```
 
 ## License
 
