@@ -13,6 +13,7 @@ HEART_SIZE = 26
 
 class GameHeader(QWidget):
     pause_clicked = Signal()
+    settings_clicked = Signal()
     theme_clicked = Signal()
 
     def __init__(self, colors: ThemeColors, parent: QWidget | None = None) -> None:
@@ -28,6 +29,7 @@ class GameHeader(QWidget):
         self._hearts = [QLabel(self) for _ in range(MAX_LIVES)]
         self._buttons = {
             "pause": self._make_button("Pause", self.pause_clicked),
+            "settings": self._make_button("Settings", self.settings_clicked),
             "theme": self._make_button("Switch light / dark theme", self.theme_clicked),
         }
 

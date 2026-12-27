@@ -1,6 +1,6 @@
 """Applies and switches the dark/light theme for the whole application."""
 
-from PySide6.QtCore import QObject, Signal
+from PySide6.QtCore import QObject, Qt, Signal
 from PySide6.QtGui import QColor, QPalette
 from PySide6.QtWidgets import QApplication
 
@@ -47,7 +47,12 @@ class ThemeManager(QObject):
         return THEMES[self._theme]
 
     def apply(self, theme: str) -> None:
+        if theme not in THEMES:
+            theme = "dark"
         self._theme = theme
+        # the title bars of the windows follow this one
+        scheme = Qt.ColorScheme.Dark if theme == "dark" else Qt.ColorScheme.Light
+        self._app.styleHints().setColorScheme(scheme)
         self._app.setPalette(build_palette(self.colors))
         self._app.setStyleSheet(build_stylesheet(self.colors))
         self.theme_changed.emit(self.colors)

@@ -15,10 +15,14 @@ from quintlas.gui.widgets.question_panel import QuestionPanel
 from quintlas.gui.widgets.time_bar import TimeBar
 
 CLOCK_INTERVAL_MS = 50
+RESUME, NEW_GAME, MAIN_MENU, QUIT = "Resume", "New game", "Main menu", "Quit"
 
 
 class GameScreen(QWidget):
     new_game_requested = Signal()
+    menu_requested = Signal()
+    quit_requested = Signal()
+    settings_requested = Signal()
     theme_toggle_requested = Signal()
 
     def __init__(self, countries: CountryRepository, colors: ThemeColors,
@@ -41,6 +45,7 @@ class GameScreen(QWidget):
         self._clock.setInterval(CLOCK_INTERVAL_MS)
         self._clock.timeout.connect(self._on_clock)
         self.header.pause_clicked.connect(self.pause)
+        self.header.settings_clicked.connect(self.settings_requested)
         self.header.theme_clicked.connect(self.theme_toggle_requested)
         self.question_panel.answered.connect(self._answer)
         self.question_panel.next_clicked.connect(self._on_next)
@@ -70,7 +75,8 @@ class GameScreen(QWidget):
         if self._session is None or self._session.is_finished or self.is_paused:
             return
         self._stop_clock()
-        self.message.show_message("Paused", "The clock has stopped.", "Resume")
+        self.message.show_message("Paused", "The clock has stopped.",
+                                  (RESUME, MAIN_MENU, QUIT))
         self._pages.setCurrentWidget(self.message)
         self.header.set_pause_enabled(False)
 
@@ -119,15 +125,18 @@ class GameScreen(QWidget):
             f"{state.score:,} points\n"
             f"Perfect countries: {self._session.perfect_count}"
             f"  ·  Reached: {self._session.country_number} / {self._session.country_count}",
-            "New game")
+            (NEW_GAME, MAIN_MENU, QUIT))
         self._pages.setCurrentWidget(self.message)
         self.header.set_pause_enabled(False)
 
-    def _on_message_button(self) -> None:
-        if self._session.is_finished:
-            self.new_game_requested.emit()
-        else:
-            self.resume()
+    def _on_message_button(self, button: str) -> None:
+        actions = {
+            RESUME: self.resume,
+            NEW_GAME: self.new_game_requested.emit,
+            MAIN_MENU: self.menu_requested.emit,
+            QUIT: self.quit_requested.emit,
+        }
+        actions[button]()
 
     # --- clock -------------------------------------------------------------
 

@@ -1,7 +1,11 @@
-"""Where the game finds its own files."""
+"""Where the game finds its own files and keeps the data of the user."""
 
 import sys
 from pathlib import Path
+
+from platformdirs import user_data_path
+
+from quintlas import __app_name__
 
 
 def resources_dir() -> Path:
@@ -9,3 +13,8 @@ def resources_dir() -> Path:
     if bundle_dir := getattr(sys, "_MEIPASS", None):
         return Path(bundle_dir) / "resources"
     return Path(__file__).resolve().parents[3] / "resources"
+
+
+def user_dir() -> Path:
+    r"""%LOCALAPPDATA%\Quintlas, on a Mac ~/Library/Application Support/Quintlas."""
+    return user_data_path(__app_name__, appauthor=False)

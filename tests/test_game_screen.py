@@ -69,7 +69,7 @@ def test_pause_stops_the_clock_and_hides_the_question(screen):
     assert screen.is_paused
     assert not screen._countdown.is_running
     assert not screen.question_panel.isVisible() and not screen.map_view.isVisible()
-    click(screen.message._button)
+    click(screen.message.buttons["Resume"])
     assert not screen.is_paused
     assert screen._countdown.is_running
 
@@ -87,7 +87,7 @@ def test_game_over_offers_a_new_game(screen):
         click(screen.question_panel.next_button)
     assert screen._session.state.status is GameStatus.GAME_OVER
     assert screen.message.isVisible() and not screen.is_paused
-    click(screen.message._button)
+    click(screen.message.buttons["New game"])
     assert requests == [True]
 
 
