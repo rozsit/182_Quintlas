@@ -13,6 +13,9 @@ FLAG_ICONS_URL = ("https://registry.npmjs.org/flag-icons/-/"
                   f"flag-icons-{FLAG_ICONS_VERSION}.tgz")
 # World Bank indicator SP.POP.TOTL, packaged by DataHub
 POPULATION_URL = "https://raw.githubusercontent.com/datasets/population/main/data/population.csv"
+NATURAL_EARTH_VERSION = "v5.1.2"
+NATURAL_EARTH_URL = ("https://raw.githubusercontent.com/nvkelso/natural-earth-vector/"
+                     f"{NATURAL_EARTH_VERSION}/geojson")
 
 
 class SourceData:
@@ -40,6 +43,15 @@ class SourceData:
             if code not in latest or year > latest[code][1]:
                 latest[code] = (round(float(row["Value"])), year)
         return latest
+
+    def country_shapes(self) -> bytes:
+        return self._natural_earth("ne_10m_admin_0_countries.geojson")
+
+    def disputed_shapes(self) -> bytes:
+        return self._natural_earth("ne_10m_admin_0_disputed_areas.geojson")
+
+    def _natural_earth(self, name: str) -> bytes:
+        return self._download(f"{NATURAL_EARTH_URL}/{name}", name).read_bytes()
 
     def _read_from_flag_icons(self, name: str) -> bytes:
         archive = self._download(FLAG_ICONS_URL, f"flag-icons-{FLAG_ICONS_VERSION}.tgz")

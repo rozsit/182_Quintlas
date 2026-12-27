@@ -1,0 +1,11 @@
+# Hand-made map views, where the automatic framing is not good enough.
+#   width_km              width of the visible area
+#   center + radius_km    [longitude, latitude], only islands inside the radius count
+
+[KI]  # the islands are spread over 4000 km, show the ones around the capital
+center = [174.0, 0.5]
+radius_km = 700
+
+[SC]  # only the main islands, the outer ones are 1000 km away
+center = [55.6, -4.5]
+radius_km = 150
