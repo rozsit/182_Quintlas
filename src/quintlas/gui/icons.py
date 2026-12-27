@@ -13,6 +13,8 @@ ICON_NAMES: dict[str, str] = {
     "about": "mdi6.information-outline",
     "continue": "mdi6.play-circle-outline",
     "new_game": "mdi6.earth",
+    "high_scores": "mdi6.trophy-outline",
+    "delete": "mdi6.trash-can-outline",
     "quit": "mdi6.exit-to-app",
     "theme": "mdi6.theme-light-dark",
     "life": "mdi6.heart",

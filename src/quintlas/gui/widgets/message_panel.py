@@ -1,4 +1,4 @@
-"""Full-size panel with a title, a text and some buttons (pause, end of game)."""
+"""Full-size panel with a title, a text and some buttons (for the pause)."""
 
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget

@@ -17,11 +17,18 @@ sys.path.insert(0, str(SCRIPTS.parent / "src"))
 from data_tools.map_preview import write_preview  # noqa: E402
 from data_tools.map_views import MapViewBuilder  # noqa: E402
 from data_tools.sources import SourceData  # noqa: E402
+from data_tools.world_map import build_world_map  # noqa: E402
 from data_tools.world_shapes import load_world  # noqa: E402
 
 MAPS_DIR = SCRIPTS.parent / "resources" / "maps"
 NEARBY_FILE = SCRIPTS.parent / "resources" / "data" / "nearby.json"
 NEARBY_COUNT = 24  # wrong answers are chosen from these
+
+
+def write_map(name: str, data: dict) -> None:
+    text = json.dumps(data, separators=(",", ":"))
+    # a fixed time stamp keeps unchanged files identical for git
+    (MAPS_DIR / f"{name}.json.gz").write_bytes(gzip.compress(text.encode("utf-8"), mtime=0))
 
 
 def main(selected: list[str]) -> int:
@@ -43,12 +50,10 @@ def main(selected: list[str]) -> int:
     NEARBY_FILE.write_text(f"{{\n{lines}\n}}\n", encoding="utf-8")
 
     MAPS_DIR.mkdir(parents=True, exist_ok=True)
+    write_map("world", build_world_map(world))
     for number, code in enumerate(codes, start=1):
         print(f"\rMap {number} / {len(codes)}: {code}", end="", flush=True)
-        text = json.dumps(builder.build(code), separators=(",", ":"))
-        # a fixed time stamp keeps unchanged files identical for git
-        packed = gzip.compress(text.encode("utf-8"), mtime=0)
-        (MAPS_DIR / f"{code.lower()}.json.gz").write_bytes(packed)
+        write_map(code.lower(), builder.build(code))
 
     print("\nDrawing the check images ...")
     report = write_preview(codes, SCRIPTS / "preview")

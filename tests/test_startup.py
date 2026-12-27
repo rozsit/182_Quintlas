@@ -15,6 +15,6 @@ def test_main_window_opens_with_the_menu(window):
 
 
 def test_every_screen_fits_into_the_smallest_window(window):
-    for screen in (window.menu, window.new_game, window.game):
+    for screen in (window.menu, window.new_game, window.game, window.result):
         assert screen.minimumSizeHint().height() <= MINIMUM_SIZE.height()
         assert screen.minimumSizeHint().width() <= MINIMUM_SIZE.width()

@@ -3,7 +3,17 @@
 A free world geography quiz for Windows and macOS. A country lights up on the map,
 and you answer five questions about it: name, capital, flag, currency and population.
 
-> **Status:** in development, not playable yet.
+> **Status:** in development.
+
+## How to play
+
+- Choose the whole world or a continent. Every country comes once, in random order.
+- Click the right one of three cards within 20 seconds. A right answer is worth 50 points,
+  a quick one up to 50 more, and all five right answers of a country another 100.
+- A wrong answer or running out of time costs one of your three lives. Five perfect countries
+  in a row give a life back.
+- The game is saved after every step, up to five games can wait to be continued. A finished
+  game moves to the high scores.
 
 ## Running from source
 
@@ -15,6 +25,9 @@ conda env create -f environment.yml
 conda activate quintlas
 python main.py
 ```
+
+Settings, saved games and high scores are kept in `%LOCALAPPDATA%\Quintlas`
+(macOS: `~/Library/Application Support/Quintlas`).
 
 ## Tests
 

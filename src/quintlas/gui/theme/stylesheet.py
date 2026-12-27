@@ -51,6 +51,15 @@ QPushButton#MenuButton {
     padding: 11px 20px;
     border-radius: 10px;
 }
+QPushButton#MenuButton:checked { background-color: $selection; border-color: $accent; }
+QPushButton#MenuButton:disabled { color: $text_muted; background-color: $background; }
+QPushButton#RowCard {
+    background-color: $surface;
+    border: 1px solid $border;
+    border-radius: 10px;
+}
+QPushButton#RowCard:hover { background-color: $surface_alt; border-color: $accent; }
+QLabel#RowTitle { font-size: 11pt; font-weight: 600; }
 QPushButton#RegionButton {
     font-size: 11pt;
     background-color: $surface;

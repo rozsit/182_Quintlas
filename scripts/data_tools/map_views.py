@@ -152,7 +152,7 @@ class MapViewBuilder:
             shape = shapely.intersection(shape, area).simplify(SIMPLIFY)
             is_target = part.code == code
             (target if is_target else land).extend(
-                _to_rings(polygon) for polygon in polygons(shape)
+                to_rings(polygon) for polygon in polygons(shape)
                 if is_target or polygon.area > MIN_AREA)
 
         focus = shapely.transform(focus, lambda xy: xy * scale)
@@ -165,7 +165,7 @@ def _frame(width: float) -> Polygon:
     return box(-width / 2, -height / 2, width / 2, height / 2)
 
 
-def _to_rings(polygon: Polygon) -> list[list[int]]:
+def to_rings(polygon: Polygon) -> list[list[int]]:
     """The outline first, then the holes; each as x1, y1, x2, y2, ..."""
     return [np.rint(shapely.get_coordinates(ring) * PRECISION).astype(int).ravel().tolist()
             for ring in (polygon.exterior, *polygon.interiors)]

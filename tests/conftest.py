@@ -16,21 +16,17 @@ def app():
 
 
 @pytest.fixture
-def settings_store(tmp_path):
-    """Settings in a temporary folder, the real ones are never touched."""
-    from quintlas.config.settings import SettingsStore
-
-    return SettingsStore(tmp_path / "settings.json")
-
-
-@pytest.fixture
-def window(app, countries, settings_store):
+def window(app, countries, tmp_path):
+    """The whole game; it saves into a temporary folder, never into the real one."""
     from quintlas.gui.main_window import MainWindow
     from quintlas.gui.theme.theme_manager import ThemeManager
 
-    main_window = MainWindow(countries, ThemeManager(app), settings_store)
+    main_window = MainWindow(countries, ThemeManager(app), tmp_path)
     main_window.show_menu()
     main_window.open()
+    # windows of earlier tests may still report that the application lost the focus,
+    # which would pause the game in the middle of a test
+    app.applicationStateChanged.disconnect(main_window.game._on_application_state)
     yield main_window
     main_window.close()
 

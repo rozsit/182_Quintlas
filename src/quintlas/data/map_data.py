@@ -24,8 +24,7 @@ class MapData:
 
     @classmethod
     def load(cls, code: str, resources: Path | None = None) -> "MapData":
-        path = (resources or resources_dir()) / "maps" / f"{code.lower()}.json.gz"
-        raw = json.loads(gzip.decompress(path.read_bytes()))
+        raw = _read(code.lower(), resources)
         circle = raw["circle"]
         return cls(
             target=[_scale_rings(rings) for rings in raw["target"]],
@@ -33,6 +32,28 @@ class MapData:
             dots=[(x / PRECISION, y / PRECISION) for x, y in raw["dots"]],
             circle=tuple(value / PRECISION for value in circle) if circle else None,
         )
+
+
+@dataclass(frozen=True, slots=True)
+class WorldMapData:
+    """Every country on one map, 1600 units wide around (0, 0)."""
+
+    shapes: dict[str, list[Rings]]
+    dots: dict[str, tuple[float, float]]  # countries that are too small to see
+
+    @classmethod
+    def load(cls, resources: Path | None = None) -> "WorldMapData":
+        raw = _read("world", resources)
+        return cls(
+            shapes={code: [_scale_rings(rings) for rings in polygons]
+                    for code, polygons in raw["shapes"].items()},
+            dots={code: (x / PRECISION, y / PRECISION) for code, (x, y) in raw["dots"].items()},
+        )
+
+
+def _read(name: str, resources: Path | None) -> dict:
+    path = (resources or resources_dir()) / "maps" / f"{name}.json.gz"
+    return json.loads(gzip.decompress(path.read_bytes()))
 
 
 def _scale_rings(rings: list[list[int]]) -> Rings:

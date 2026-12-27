@@ -79,15 +79,13 @@ def test_leaving_the_window_pauses_the_game(screen):
     assert screen.is_paused
 
 
-def test_game_over_offers_a_new_game(screen):
+def test_game_over_opens_the_result(screen):
     requests = []
-    screen.new_game_requested.connect(lambda: requests.append(True))
+    screen.result_requested.connect(lambda: requests.append(True))
     for _ in range(3):
         answer(screen, right=False)
         click(screen.question_panel.next_button)
     assert screen._session.state.status is GameStatus.GAME_OVER
-    assert screen.message.isVisible() and not screen.is_paused
-    click(screen.message.buttons["New game"])
     assert requests == [True]
 
 

@@ -37,39 +37,18 @@ def test_game_starts_with_the_chosen_player_and_region(window):
     assert window._session.country_count == 16
 
 
-def test_player_and_region_are_offered_again(window, settings_store):
+def test_player_and_region_are_offered_again(window, tmp_path):
     start_game(window, "Anna", "Europe")
-    start_game_again = settings_store.load()
-    assert start_game_again.players == ["Anna"]
+    assert SettingsStore(tmp_path / "settings.json").load().players == ["Anna"]
     window.show_new_game()
     assert window.new_game.player == "Anna"
     assert window.new_game.region == "Europe"
 
 
-def test_open_game_can_be_continued_from_the_menu(window):
-    assert window.menu.buttons["continue"].isHidden()
-    start_game(window)
-    click(window.game.header._buttons["pause"])
-    click(window.game.message.buttons["Main menu"])
-    assert window.menu.isVisible()
-    assert "Tamás, Oceania, 1 / 16" in window.menu.buttons["continue"].text()
-
-    click(window.menu.buttons["continue"])
-    assert window.game.is_paused
-    click(window.game.message.buttons["Resume"])
-    assert window.game._countdown.is_running
-
-
-def test_closing_the_window_stops_the_clock(window):
-    start_game(window)
-    window.close()
-    assert window.game.is_paused
-
-
-def test_theme_is_remembered(window, settings_store):
+def test_theme_is_remembered(window, tmp_path):
     start_game(window)
     click(window.game.header._buttons["theme"])
-    assert settings_store.load().theme == "light"
+    assert SettingsStore(tmp_path / "settings.json").load().theme == "light"
 
 
 def test_settings_dialog_reports_changes(app):

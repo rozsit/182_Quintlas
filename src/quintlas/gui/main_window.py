@@ -1,18 +1,26 @@
 """Main window: holds the screens and moves between them."""
 
+from pathlib import Path
+
 from PySide6.QtCore import QSize
 from PySide6.QtGui import QCloseEvent
-from PySide6.QtWidgets import QMainWindow, QStackedWidget, QWidget
+from PySide6.QtWidgets import QDialog, QMainWindow, QStackedWidget, QWidget
 
 from quintlas import __app_name__
+from quintlas.config.high_scores import HighScore, HighScoreStore
+from quintlas.config.save_store import MAX_SAVED_GAMES, SavedGame, SaveStore
 from quintlas.config.settings import SettingsStore
-from quintlas.core.session import GameSession
+from quintlas.core.question_maker import QuestionMaker
+from quintlas.core.session import WORLD, GameSession
+from quintlas.data.map_data import WorldMapData
 from quintlas.data.repository import CountryRepository
 from quintlas.gui.dialogs.about_dialog import AboutDialog
+from quintlas.gui.dialogs.question_dialogs import ConfirmDialog, ReplaceGameDialog
 from quintlas.gui.dialogs.settings_dialog import SettingsDialog
 from quintlas.gui.screens.game_screen import GameScreen
 from quintlas.gui.screens.menu_screen import MenuScreen
 from quintlas.gui.screens.new_game_screen import NewGameScreen
+from quintlas.gui.screens.result_screen import ResultScreen
 from quintlas.gui.theme.colors import ThemeColors
 from quintlas.gui.theme.theme_manager import ThemeManager
 
@@ -23,13 +31,17 @@ MINIMUM_SIZE = QSize(1024, 600)
 
 class MainWindow(QMainWindow):
     def __init__(self, countries: CountryRepository, themes: ThemeManager,
-                 settings_store: SettingsStore, parent: QWidget | None = None) -> None:
+                 user_dir: Path, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self._countries = countries
         self._themes = themes
-        self._settings_store = settings_store
-        self._settings = settings_store.load()
+        self._settings_store = SettingsStore(user_dir / "settings.json")
+        self._settings = self._settings_store.load()
+        self._saves = SaveStore(user_dir / "saves", {country.code for country in countries})
+        self._high_scores = HighScoreStore(user_dir / "high_scores.json")
+        self._current: SavedGame | None = None  # the game on the screen
         self._session: GameSession | None = None
+        self._place: int | None = None
         themes.apply(self._settings.theme)
 
         self.setWindowTitle(__app_name__)
@@ -37,11 +49,14 @@ class MainWindow(QMainWindow):
         # never open larger than the free area of the screen
         self.resize(DEFAULT_SIZE.boundedTo(self.screen().availableSize()))
 
-        self.menu = MenuScreen(themes.colors, self)
+        world = WorldMapData.load()
+        self.menu = MenuScreen(themes.colors, world, self._high_scores,
+                               [WORLD, *countries.continents()], self)
         self.new_game = NewGameScreen(countries, self)
         self.game = GameScreen(countries, themes.colors, self)
+        self.result = ResultScreen(world, themes.colors, self)
         self._screens = QStackedWidget(self)
-        for screen in (self.menu, self.new_game, self.game):
+        for screen in (self.menu, self.new_game, self.game, self.result):
             self._screens.addWidget(screen)
         self.setCentralWidget(self._screens)
         self._connect_signals()
@@ -56,24 +71,67 @@ class MainWindow(QMainWindow):
     # --- screens -----------------------------------------------------------
 
     def show_menu(self) -> None:
-        self.menu.set_continue_text(self._describe_open_game())
+        self.menu.refresh(self._saves.load_all(), self._settings.region)
+        self.menu.close_panel()
         self._screens.setCurrentWidget(self.menu)
 
     def show_new_game(self) -> None:
         self.new_game.prepare(self._settings)
         self._screens.setCurrentWidget(self.new_game)
 
+    def show_result(self) -> None:
+        self.result.show_result(self._session, self._place)
+        self._screens.setCurrentWidget(self.result)
+
+    # --- playing and saving ------------------------------------------------
+
     def start_game(self, player: str, region: str) -> None:
+        if not self._make_room():
+            return
         self._settings.remember_player(player)
         self._settings.region = region
         self._save_settings()
         self._session = GameSession.start(player, region, self._countries)
+        self._current = SavedGame(self._session.state)
         self.game.start(self._session)
         self._screens.setCurrentWidget(self.game)
 
-    def continue_game(self) -> None:
-        # the game waits in the paused state, the player starts the clock
+    def continue_game(self, saved: SavedGame) -> None:
+        self._current = saved
+        self._session = GameSession(saved.state, self._countries, QuestionMaker(self._countries))
+        self._settings.region = saved.state.region
+        self.game.resume_saved(self._session, saved.seconds_left)
         self._screens.setCurrentWidget(self.game)
+
+    def delete_game(self, saved: SavedGame) -> None:
+        state = saved.state
+        dialog = ConfirmDialog("Delete saved game",
+                               f"Delete the game of {state.player} ({state.region}, "
+                               f"{state.score:,} points)?", "Delete", self)
+        if self._ask(dialog):
+            self._saves.delete(saved.game_id)
+            self.menu.refresh(self._saves.load_all(), self._settings.region)
+
+    def _make_room(self) -> bool:
+        """With every place taken, one saved game must go; False if the player cancels."""
+        games = self._saves.load_all()
+        if len(games) < MAX_SAVED_GAMES:
+            return True
+        dialog = ReplaceGameDialog(games, self._themes.colors, self)
+        if not self._ask(dialog):
+            return False
+        self._saves.delete(dialog.chosen.game_id)
+        return True
+
+    def _on_game_changed(self, seconds_left: float) -> None:
+        """Called after every step of the game."""
+        if self._session.is_finished:
+            # recorded right away, not only when the result is opened
+            self._place = self._high_scores.add(HighScore.from_session(self._session))
+            self._saves.delete(self._current.game_id)
+        else:
+            self._current.seconds_left = seconds_left
+            self._saves.save(self._current)
 
     # --- dialogs and settings ----------------------------------------------
 
@@ -82,46 +140,46 @@ class MainWindow(QMainWindow):
         dialog = SettingsDialog(self._settings, self)
         dialog.theme_selected.connect(self._themes.apply)
         dialog.full_screen_toggled.connect(self._set_full_screen)
-        dialog.exec()
-        dialog.deleteLater()
+        self._ask(dialog)
 
     def show_about(self) -> None:
-        dialog = AboutDialog(self._countries, self._themes.colors, self)
-        dialog.exec()
-        dialog.deleteLater()
+        self._ask(AboutDialog(self._countries, self._themes.colors, self))
 
     def closeEvent(self, event: QCloseEvent) -> None:
-        self.game.pause()
+        self.game.pause()  # saves the open game as well
         self._save_settings()
         super().closeEvent(event)
 
     # --- helpers -----------------------------------------------------------
 
     def _connect_signals(self) -> None:
-        self.menu.continue_clicked.connect(self.continue_game)
+        self.menu.game_chosen.connect(self.continue_game)
+        self.menu.delete_requested.connect(self.delete_game)
         self.menu.new_game_clicked.connect(self.show_new_game)
         self.menu.settings_clicked.connect(self.show_settings)
         self.menu.about_clicked.connect(self.show_about)
         self.menu.quit_clicked.connect(self.close)
         self.new_game.start_requested.connect(self.start_game)
         self.new_game.back_clicked.connect(self.show_menu)
-        self.game.new_game_requested.connect(self.show_new_game)
+        self.game.changed.connect(self._on_game_changed)
+        self.game.result_requested.connect(self.show_result)
         self.game.menu_requested.connect(self.show_menu)
         self.game.quit_requested.connect(self.close)
         self.game.settings_requested.connect(self.show_settings)
         self.game.theme_toggle_requested.connect(self._themes.toggle)
+        self.result.new_game_clicked.connect(self.show_new_game)
+        self.result.menu_clicked.connect(self.show_menu)
         self._themes.theme_changed.connect(self._on_theme_changed)
 
-    def _describe_open_game(self) -> str | None:
-        if self._session is None or self._session.is_finished:
-            return None
-        state = self._session.state
-        return (f"{state.player}, {state.region}, "
-                f"{self._session.country_number} / {self._session.country_count}")
+    @staticmethod
+    def _ask(dialog: QDialog) -> bool:
+        accepted = dialog.exec() == QDialog.DialogCode.Accepted
+        dialog.deleteLater()
+        return accepted
 
     def _on_theme_changed(self, colors: ThemeColors) -> None:
-        self.menu.set_colors(colors)
-        self.game.set_colors(colors)
+        for screen in (self.menu, self.game, self.result):
+            screen.set_colors(colors)
         self._settings.theme = self._themes.theme
         self._save_settings()
 
