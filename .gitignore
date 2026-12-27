@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Build output
+build/
+dist/
+
+# Raw downloads and check images of the data scripts
+scripts/cache/
+scripts/preview/
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

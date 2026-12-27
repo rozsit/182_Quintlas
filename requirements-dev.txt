@@ -1,0 +1,13 @@
+# Everything for development: data scripts, tests and packaging
+-r requirements.txt
+
+# Data and map scripts
+pyshp>=3.2
+shapely>=2.2
+babel>=2.19
+requests>=2.34
+pillow>=13.0
+
+# Tests and packaging
+pytest>=9.2
+pyinstaller>=6.22.3
