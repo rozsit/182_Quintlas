@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- for 16 to 32 pixels, where the thin lines of the globe would be a blur -->
+  <rect x="16" y="16" width="992" height="992" rx="220" fill="#22A268"/>
+  <g fill="none" stroke="#FFFFFF" stroke-linecap="round">
+    <path d="M220 480H760" stroke-width="70" stroke-opacity="0.8"/>
+    <circle cx="490" cy="480" r="280" stroke-width="110"/>
+    <path d="M640 640L812 812" stroke-width="130"/>
+  </g>
+</svg>

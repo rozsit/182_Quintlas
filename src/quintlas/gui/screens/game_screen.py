@@ -1,19 +1,22 @@
 """The game screen: connects the session with the map, the clock and the cards."""
 
+from math import ceil
+
 from PySide6.QtCore import Qt, QTimer, Signal
 from PySide6.QtWidgets import QApplication, QStackedWidget, QVBoxLayout, QWidget
 
 from quintlas.core.countdown import Countdown
 from quintlas.core.rules import SECONDS_PER_QUESTION
-from quintlas.core.session import GameSession
+from quintlas.core.session import AnswerResult, GameSession
 from quintlas.data.map_data import MapData
 from quintlas.data.repository import CountryRepository
+from quintlas.gui.sound_player import Sound
 from quintlas.gui.theme.colors import ThemeColors
 from quintlas.gui.widgets.game_header import GameHeader
 from quintlas.gui.widgets.map_view import MapView
 from quintlas.gui.widgets.message_panel import MessagePanel
 from quintlas.gui.widgets.question_panel import QuestionPanel
-from quintlas.gui.widgets.time_bar import TimeBar
+from quintlas.gui.widgets.time_bar import HURRY_SECONDS, TimeBar
 
 CLOCK_INTERVAL_MS = 50
 RESUME, MAIN_MENU, QUIT = "Resume", "Main menu", "Quit"
@@ -25,6 +28,8 @@ class GameScreen(QWidget):
     menu_requested = Signal()
     quit_requested = Signal()
     settings_requested = Signal()
+    sound_requested = Signal(object)  # Sound
+    sound_toggle_requested = Signal()
     theme_toggle_requested = Signal()
 
     def __init__(self, countries: CountryRepository, colors: ThemeColors,
@@ -35,6 +40,7 @@ class GameScreen(QWidget):
         self._session: GameSession | None = None
         self._countdown = Countdown()
         self._map_code: str | None = None
+        self._last_tick: int | None = None
 
         self.header = GameHeader(colors, self)
         self.map_view = MapView(colors, self)
@@ -47,6 +53,7 @@ class GameScreen(QWidget):
         self._clock.setInterval(CLOCK_INTERVAL_MS)
         self._clock.timeout.connect(self._on_clock)
         self.header.pause_clicked.connect(self.pause)
+        self.header.sound_clicked.connect(self.sound_toggle_requested)
         self.header.settings_clicked.connect(self.settings_requested)
         self.header.theme_clicked.connect(self.theme_toggle_requested)
         self.question_panel.answered.connect(self._answer)
@@ -112,6 +119,7 @@ class GameScreen(QWidget):
         self.header.set_pause_enabled(True)
 
         self._countdown = Countdown(seconds_left)
+        self._last_tick = None
         self.time_bar.set_seconds_left(self._countdown.seconds_left)
         self._start_clock()
         self.changed.emit(seconds_left)
@@ -123,6 +131,7 @@ class GameScreen(QWidget):
         result = self._session.answer(chosen_index, self._countdown.seconds_used)
         self.question_panel.show_result(result, self._colors, self._session.is_finished)
         self.header.show_session(self._session)
+        self.sound_requested.emit(self._sound_of(result))
         self.changed.emit(self._countdown.seconds_left)
 
     def _on_next(self) -> None:
@@ -131,6 +140,12 @@ class GameScreen(QWidget):
         else:
             self._session.next_question()
             self._show_question()
+
+    @staticmethod
+    def _sound_of(result: AnswerResult) -> Sound:
+        if result.perfect_country:
+            return Sound.PERFECT
+        return Sound.RIGHT if result.is_right else Sound.WRONG
 
     def _on_message_button(self, button: str) -> None:
         actions = {
@@ -154,6 +169,12 @@ class GameScreen(QWidget):
         self.time_bar.set_seconds_left(self._countdown.seconds_left)
         if self._countdown.is_over:
             self._answer(None)
+            return
+        # one tick in each of the last seconds
+        second = ceil(self._countdown.seconds_left)
+        if second <= HURRY_SECONDS and second != self._last_tick:
+            self._last_tick = second
+            self.sound_requested.emit(Sound.TICK)
 
     def _on_application_state(self, state: Qt.ApplicationState) -> None:
         # switching to another window must not cost a life

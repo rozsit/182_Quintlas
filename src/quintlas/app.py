@@ -1,5 +1,6 @@
 """Application bootstrap."""
 
+import ctypes
 import sys
 
 from PySide6.QtWidgets import QApplication
@@ -22,6 +23,9 @@ def create_app(argv: list[str]) -> QApplication:
 
 def run() -> int:
     """Open the main window and start the Qt event loop."""
+    if sys.platform == "win32":
+        # without its own ID the taskbar would show the icon of Python
+        ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("rozsit.Quintlas")
     app = create_app(sys.argv)
     window = MainWindow(CountryRepository.load(), ThemeManager(app), user_dir())
     window.show_menu()

@@ -1,4 +1,8 @@
-# Quintlas
+<p align="center">
+  <img src="resources/icons/quintlas.png" width="120" alt="Quintlas icon">
+</p>
+
+<h1 align="center">Quintlas</h1>
 
 A free world geography quiz for Windows and macOS. A country lights up on the map,
 and you answer five questions about it: name, capital, flag, currency and population.
@@ -48,6 +52,9 @@ Manual corrections belong in `scripts/overrides.toml` (answers) and `scripts/vie
 (map framing). The scripts also write `countries.html` and `maps.html` to `scripts/preview`,
 two pages for checking every place by eye. `python scripts/map_browser.py` opens the maps
 in a window, where they can be zoomed and dragged.
+
+The sound effects and the icon are made by `scripts/build_sounds.py` and
+`scripts/build_icon.py`.
 
 | Data | Source |
 |---|---|

@@ -3,11 +3,12 @@
 from pathlib import Path
 
 from PySide6.QtCore import QSize
-from PySide6.QtGui import QCloseEvent
+from PySide6.QtGui import QCloseEvent, QIcon
 from PySide6.QtWidgets import QDialog, QMainWindow, QStackedWidget, QWidget
 
 from quintlas import __app_name__
 from quintlas.config.high_scores import HighScore, HighScoreStore
+from quintlas.config.paths import resources_dir
 from quintlas.config.save_store import MAX_SAVED_GAMES, SavedGame, SaveStore
 from quintlas.config.settings import SettingsStore
 from quintlas.core.question_maker import QuestionMaker
@@ -21,6 +22,7 @@ from quintlas.gui.screens.game_screen import GameScreen
 from quintlas.gui.screens.menu_screen import MenuScreen
 from quintlas.gui.screens.new_game_screen import NewGameScreen
 from quintlas.gui.screens.result_screen import ResultScreen
+from quintlas.gui.sound_player import SoundPlayer
 from quintlas.gui.theme.colors import ThemeColors
 from quintlas.gui.theme.theme_manager import ThemeManager
 
@@ -42,9 +44,11 @@ class MainWindow(QMainWindow):
         self._current: SavedGame | None = None  # the game on the screen
         self._session: GameSession | None = None
         self._place: int | None = None
+        self._sounds = SoundPlayer(self._settings.sound, self)
         themes.apply(self._settings.theme)
 
         self.setWindowTitle(__app_name__)
+        self.setWindowIcon(QIcon(str(resources_dir() / "icons" / "quintlas.ico")))
         self.setMinimumSize(MINIMUM_SIZE)
         # never open larger than the free area of the screen
         self.resize(DEFAULT_SIZE.boundedTo(self.screen().availableSize()))
@@ -59,6 +63,7 @@ class MainWindow(QMainWindow):
         for screen in (self.menu, self.new_game, self.game, self.result):
             self._screens.addWidget(screen)
         self.setCentralWidget(self._screens)
+        self.game.header.set_sound_on(self._settings.sound)
         self._connect_signals()
 
     def open(self) -> None:
@@ -139,6 +144,7 @@ class MainWindow(QMainWindow):
         self.game.pause()
         dialog = SettingsDialog(self._settings, self)
         dialog.theme_selected.connect(self._themes.apply)
+        dialog.sound_toggled.connect(self._set_sound)
         dialog.full_screen_toggled.connect(self._set_full_screen)
         self._ask(dialog)
 
@@ -166,6 +172,9 @@ class MainWindow(QMainWindow):
         self.game.menu_requested.connect(self.show_menu)
         self.game.quit_requested.connect(self.close)
         self.game.settings_requested.connect(self.show_settings)
+        self.game.sound_requested.connect(self._sounds.play)
+        self.game.sound_toggle_requested.connect(
+            lambda: self._set_sound(not self._settings.sound))
         self.game.theme_toggle_requested.connect(self._themes.toggle)
         self.result.new_game_clicked.connect(self.show_new_game)
         self.result.menu_clicked.connect(self.show_menu)
@@ -181,6 +190,12 @@ class MainWindow(QMainWindow):
         for screen in (self.menu, self.game, self.result):
             screen.set_colors(colors)
         self._settings.theme = self._themes.theme
+        self._save_settings()
+
+    def _set_sound(self, on: bool) -> None:
+        self._settings.sound = on
+        self._sounds.set_enabled(on)
+        self.game.header.set_sound_on(on)
         self._save_settings()
 
     def _set_full_screen(self, full_screen: bool) -> None:

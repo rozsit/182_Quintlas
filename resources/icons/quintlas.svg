@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3CCB82"/>
+      <stop offset="1" stop-color="#0B7F55"/>
+    </linearGradient>
+  </defs>
+  <rect x="40" y="40" width="944" height="944" rx="220" fill="url(#background)"/>
+  <g fill="none" stroke="#FFFFFF" stroke-linecap="round">
+    <g stroke-width="26" stroke-opacity="0.75">
+      <ellipse cx="496" cy="488" rx="118" ry="268"/>
+      <path d="M228 488H764M262 356H730M262 620H730"/>
+    </g>
+    <circle cx="496" cy="488" r="268" stroke-width="66"/>
+  </g>
+  <!-- a gap between the ring and the tail of the Q -->
+  <path d="M622 614L712 704" fill="none" stroke="#25A76C" stroke-width="140"/>
+  <path d="M640 632L792 784" fill="none" stroke="#FFFFFF" stroke-width="82" stroke-linecap="round"/>
+</svg>

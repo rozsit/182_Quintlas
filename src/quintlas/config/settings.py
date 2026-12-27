@@ -16,6 +16,7 @@ MAX_RECENT_PLAYERS = 8
 class Settings:
     theme: str = "dark"
     full_screen: bool = False
+    sound: bool = True
     region: str = "World"  # the last choice
     players: list[str] = field(default_factory=list)  # the last one comes first
 

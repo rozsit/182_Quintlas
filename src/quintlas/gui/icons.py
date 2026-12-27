@@ -9,6 +9,8 @@ ICON_NAMES: dict[str, str] = {
     "zoom_out": "mdi6.minus",
     "reset_view": "mdi6.fit-to-screen-outline",
     "pause": "mdi6.pause",
+    "sound_on": "mdi6.volume-high",
+    "sound_off": "mdi6.volume-off",
     "settings": "mdi6.cog-outline",
     "about": "mdi6.information-outline",
     "continue": "mdi6.play-circle-outline",
