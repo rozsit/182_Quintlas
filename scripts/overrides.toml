@@ -1,0 +1,106 @@
+# Manual corrections, applied after every download.
+# Keys are ISO 3166 two-letter codes, see places.csv.
+
+# "capital" replaces the capital of the downloaded data.
+# "not_wrong" lists cities that must never be offered as a wrong answer,
+# because they are a second, former or disputed capital.
+
+[capitals.BI]  # parliament moved the political capital in 2019
+capital = "Gitega"
+not_wrong = ["Bujumbura"]
+
+[capitals.GQ]  # changed by presidential decree on 2 January 2026
+capital = "Ciudad de la Paz"
+not_wrong = ["Malabo"]
+
+[capitals.BJ]
+not_wrong = ["Cotonou"]
+
+[capitals.BO]
+not_wrong = ["La Paz"]
+
+[capitals.CI]
+not_wrong = ["Abidjan"]
+
+[capitals.CL]
+not_wrong = ["Valparaíso"]
+
+[capitals.IL]  # status disputed, most embassies are in Tel Aviv
+not_wrong = ["Tel Aviv"]
+
+[capitals.IS]
+capital = "Reykjavík"
+
+[capitals.LK]
+capital = "Sri Jayawardenepura Kotte"
+not_wrong = ["Colombo"]
+
+[capitals.ME]
+not_wrong = ["Cetinje"]
+
+[capitals.MY]
+not_wrong = ["Putrajaya"]
+
+[capitals.NL]
+not_wrong = ["The Hague"]
+
+[capitals.NR]  # no official capital, the government sits in Yaren
+capital = "Yaren"
+
+[capitals.SZ]
+capital = "Mbabane"
+not_wrong = ["Lobamba"]
+
+[capitals.TZ]
+not_wrong = ["Dar es Salaam"]
+
+[capitals.YE]
+not_wrong = ["Aden"]
+
+[capitals.ZA]
+not_wrong = ["Cape Town", "Bloemfontein"]
+
+
+# Places with two legal currencies: the first one is the right answer.
+[currencies]
+BT = ["BTN", "INR"]
+HT = ["HTG", "USD"]
+LS = ["LSL", "ZAR"]
+NA = ["NAD", "ZAR"]
+PA = ["PAB", "USD"]
+ZW = ["ZWG", "USD"]
+
+
+# Short currency names, where the last word of the full name is not good enough.
+[currency_names]
+BAM = "Convertible Mark"
+XAF = "CFA Franc"
+XOF = "CFA Franc"
+XPF = "CFP Franc"
+ZWG = "ZiG"
+
+
+# Places missing from the World Bank data.
+[population.TW]  # Ministry of the Interior, end of 2025
+value = 23299132
+year = 2025
+
+[population.VA]  # residents
+value = 882
+year = 2024
+
+
+# Flags that are too similar to appear in the same question.
+[flags]
+similar = [
+    ["AD", "MD", "RO", "TD"],
+    ["AU", "NZ"],
+    ["CI", "IE"],
+    ["CO", "EC", "VE"],
+    ["EG", "IQ", "YE"],
+    ["GN", "ML", "SN"],
+    ["HN", "NI", "SV"],
+    ["ID", "MC"],
+    ["LU", "NL"],
+    ["SI", "SK"],
+]

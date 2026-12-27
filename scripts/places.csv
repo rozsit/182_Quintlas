@@ -1,0 +1,208 @@
+continent,name,iso2,iso3
+Africa,Algeria,DZ,DZA
+Africa,Angola,AO,AGO
+Africa,Benin,BJ,BEN
+Africa,Botswana,BW,BWA
+Africa,Burkina Faso,BF,BFA
+Africa,Burundi,BI,BDI
+Africa,Cabo Verde,CV,CPV
+Africa,Cameroon,CM,CMR
+Africa,Central African Republic,CF,CAF
+Africa,Chad,TD,TCD
+Africa,Comoros,KM,COM
+Africa,Côte d'Ivoire,CI,CIV
+Africa,Democratic Republic of the Congo,CD,COD
+Africa,Djibouti,DJ,DJI
+Africa,Egypt,EG,EGY
+Africa,Equatorial Guinea,GQ,GNQ
+Africa,Eritrea,ER,ERI
+Africa,Eswatini,SZ,SWZ
+Africa,Ethiopia,ET,ETH
+Africa,Gabon,GA,GAB
+Africa,Gambia,GM,GMB
+Africa,Ghana,GH,GHA
+Africa,Guinea,GN,GIN
+Africa,Guinea-Bissau,GW,GNB
+Africa,Kenya,KE,KEN
+Africa,Lesotho,LS,LSO
+Africa,Liberia,LR,LBR
+Africa,Libya,LY,LBY
+Africa,Madagascar,MG,MDG
+Africa,Malawi,MW,MWI
+Africa,Mali,ML,MLI
+Africa,Mauritania,MR,MRT
+Africa,Mauritius,MU,MUS
+Africa,Morocco,MA,MAR
+Africa,Mozambique,MZ,MOZ
+Africa,Namibia,NA,NAM
+Africa,Niger,NE,NER
+Africa,Nigeria,NG,NGA
+Africa,Republic of the Congo,CG,COG
+Africa,Rwanda,RW,RWA
+Africa,Senegal,SN,SEN
+Africa,Seychelles,SC,SYC
+Africa,Sierra Leone,SL,SLE
+Africa,Somalia,SO,SOM
+Africa,South Africa,ZA,ZAF
+Africa,South Sudan,SS,SSD
+Africa,Sudan,SD,SDN
+Africa,São Tomé and Príncipe,ST,STP
+Africa,Tanzania,TZ,TZA
+Africa,Togo,TG,TGO
+Africa,Tunisia,TN,TUN
+Africa,Uganda,UG,UGA
+Africa,Zambia,ZM,ZMB
+Africa,Zimbabwe,ZW,ZWE
+Asia,Afghanistan,AF,AFG
+Asia,Armenia,AM,ARM
+Asia,Azerbaijan,AZ,AZE
+Asia,Bahrain,BH,BHR
+Asia,Bangladesh,BD,BGD
+Asia,Bhutan,BT,BTN
+Asia,Brunei,BN,BRN
+Asia,Cambodia,KH,KHM
+Asia,China,CN,CHN
+Asia,Cyprus,CY,CYP
+Asia,Georgia,GE,GEO
+Asia,Hong Kong,HK,HKG
+Asia,India,IN,IND
+Asia,Indonesia,ID,IDN
+Asia,Iran,IR,IRN
+Asia,Iraq,IQ,IRQ
+Asia,Israel,IL,ISR
+Asia,Japan,JP,JPN
+Asia,Jordan,JO,JOR
+Asia,Kazakhstan,KZ,KAZ
+Asia,Kuwait,KW,KWT
+Asia,Kyrgyzstan,KG,KGZ
+Asia,Laos,LA,LAO
+Asia,Lebanon,LB,LBN
+Asia,Macau,MO,MAC
+Asia,Malaysia,MY,MYS
+Asia,Maldives,MV,MDV
+Asia,Mongolia,MN,MNG
+Asia,Myanmar,MM,MMR
+Asia,Nepal,NP,NPL
+Asia,North Korea,KP,PRK
+Asia,Oman,OM,OMN
+Asia,Pakistan,PK,PAK
+Asia,Philippines,PH,PHL
+Asia,Qatar,QA,QAT
+Asia,Saudi Arabia,SA,SAU
+Asia,Singapore,SG,SGP
+Asia,South Korea,KR,KOR
+Asia,Sri Lanka,LK,LKA
+Asia,Syria,SY,SYR
+Asia,Taiwan,TW,TWN
+Asia,Tajikistan,TJ,TJK
+Asia,Thailand,TH,THA
+Asia,Timor-Leste,TL,TLS
+Asia,Turkmenistan,TM,TKM
+Asia,Türkiye,TR,TUR
+Asia,United Arab Emirates,AE,ARE
+Asia,Uzbekistan,UZ,UZB
+Asia,Vietnam,VN,VNM
+Asia,Yemen,YE,YEM
+Europe,Albania,AL,ALB
+Europe,Andorra,AD,AND
+Europe,Austria,AT,AUT
+Europe,Belarus,BY,BLR
+Europe,Belgium,BE,BEL
+Europe,Bosnia and Herzegovina,BA,BIH
+Europe,Bulgaria,BG,BGR
+Europe,Croatia,HR,HRV
+Europe,Czechia,CZ,CZE
+Europe,Denmark,DK,DNK
+Europe,Estonia,EE,EST
+Europe,Faroe Islands,FO,FRO
+Europe,Finland,FI,FIN
+Europe,France,FR,FRA
+Europe,Germany,DE,DEU
+Europe,Gibraltar,GI,GIB
+Europe,Greece,GR,GRC
+Europe,Hungary,HU,HUN
+Europe,Iceland,IS,ISL
+Europe,Ireland,IE,IRL
+Europe,Italy,IT,ITA
+Europe,Kosovo,XK,XKX
+Europe,Latvia,LV,LVA
+Europe,Liechtenstein,LI,LIE
+Europe,Lithuania,LT,LTU
+Europe,Luxembourg,LU,LUX
+Europe,Malta,MT,MLT
+Europe,Moldova,MD,MDA
+Europe,Monaco,MC,MCO
+Europe,Montenegro,ME,MNE
+Europe,Netherlands,NL,NLD
+Europe,North Macedonia,MK,MKD
+Europe,Norway,NO,NOR
+Europe,Poland,PL,POL
+Europe,Portugal,PT,PRT
+Europe,Romania,RO,ROU
+Europe,Russia,RU,RUS
+Europe,San Marino,SM,SMR
+Europe,Serbia,RS,SRB
+Europe,Slovakia,SK,SVK
+Europe,Slovenia,SI,SVN
+Europe,Spain,ES,ESP
+Europe,Sweden,SE,SWE
+Europe,Switzerland,CH,CHE
+Europe,Ukraine,UA,UKR
+Europe,United Kingdom,GB,GBR
+Europe,Vatican City,VA,VAT
+North America,Antigua and Barbuda,AG,ATG
+North America,Aruba,AW,ABW
+North America,Bahamas,BS,BHS
+North America,Barbados,BB,BRB
+North America,Belize,BZ,BLZ
+North America,Bermuda,BM,BMU
+North America,Canada,CA,CAN
+North America,Costa Rica,CR,CRI
+North America,Cuba,CU,CUB
+North America,Curaçao,CW,CUW
+North America,Dominica,DM,DMA
+North America,Dominican Republic,DO,DOM
+North America,El Salvador,SV,SLV
+North America,Greenland,GL,GRL
+North America,Grenada,GD,GRD
+North America,Guatemala,GT,GTM
+North America,Haiti,HT,HTI
+North America,Honduras,HN,HND
+North America,Jamaica,JM,JAM
+North America,Mexico,MX,MEX
+North America,Nicaragua,NI,NIC
+North America,Panama,PA,PAN
+North America,Puerto Rico,PR,PRI
+North America,Saint Kitts and Nevis,KN,KNA
+North America,Saint Lucia,LC,LCA
+North America,Saint Vincent and the Grenadines,VC,VCT
+North America,Trinidad and Tobago,TT,TTO
+North America,United States,US,USA
+Oceania,Australia,AU,AUS
+Oceania,Fiji,FJ,FJI
+Oceania,French Polynesia,PF,PYF
+Oceania,Kiribati,KI,KIR
+Oceania,Marshall Islands,MH,MHL
+Oceania,Micronesia,FM,FSM
+Oceania,Nauru,NR,NRU
+Oceania,New Caledonia,NC,NCL
+Oceania,New Zealand,NZ,NZL
+Oceania,Palau,PW,PLW
+Oceania,Papua New Guinea,PG,PNG
+Oceania,Samoa,WS,WSM
+Oceania,Solomon Islands,SB,SLB
+Oceania,Tonga,TO,TON
+Oceania,Tuvalu,TV,TUV
+Oceania,Vanuatu,VU,VUT
+South America,Argentina,AR,ARG
+South America,Bolivia,BO,BOL
+South America,Brazil,BR,BRA
+South America,Chile,CL,CHL
+South America,Colombia,CO,COL
+South America,Ecuador,EC,ECU
+South America,Guyana,GY,GUY
+South America,Paraguay,PY,PRY
+South America,Peru,PE,PER
+South America,Suriname,SR,SUR
+South America,Uruguay,UY,URY
+South America,Venezuela,VE,VEN

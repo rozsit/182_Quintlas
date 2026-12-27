@@ -22,6 +22,23 @@ python main.py
 pytest
 ```
 
+## Country data
+
+The game reads ready-made files from `resources`. To collect them again:
+
+```bash
+python scripts/build_data.py --refresh
+```
+
+Manual corrections belong in `scripts/overrides.toml`. The script also writes
+`scripts/preview/countries.html`, a page for checking every place by eye.
+
+| Data | Source |
+|---|---|
+| Flags, most capitals | [flag-icons](https://github.com/lipis/flag-icons) (MIT) |
+| Population | World Bank, World Development Indicators (CC BY 4.0), packaged by [DataHub](https://datahub.io/core/population) |
+| Currencies | Unicode CLDR through [Babel](https://babel.pocoo.org) |
+
 ## License
 
 Quintlas is free software under the [GNU General Public License v3.0](LICENSE)
