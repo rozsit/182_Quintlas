@@ -9,15 +9,18 @@ from quintlas.data.country import Country
 
 
 class CountryRepository:
-    def __init__(self, countries: list[Country], flags_dir: Path) -> None:
+    def __init__(self, countries: list[Country], nearby: dict[str, list[str]],
+                 flags_dir: Path) -> None:
         self._by_code = {country.code: country for country in countries}
+        self._nearby = nearby
         self._flags_dir = flags_dir
 
     @classmethod
     def load(cls, resources: Path | None = None) -> "CountryRepository":
         root = resources or resources_dir()
-        text = (root / "data" / "countries.json").read_text(encoding="utf-8")
-        return cls([cls._parse(record) for record in json.loads(text)], root / "flags")
+        records = json.loads((root / "data" / "countries.json").read_text(encoding="utf-8"))
+        nearby = json.loads((root / "data" / "nearby.json").read_text(encoding="utf-8"))
+        return cls([cls._parse(record) for record in records], nearby, root / "flags")
 
     @staticmethod
     def _parse(record: dict) -> Country:
@@ -39,6 +42,10 @@ class CountryRepository:
 
     def in_continent(self, continent: str) -> list[Country]:
         return [country for country in self if country.continent == continent]
+
+    def nearby(self, country: Country) -> list[Country]:
+        """The nearest countries, the closest one first."""
+        return [self._by_code[code] for code in self._nearby[country.code]]
 
     def flag_path(self, country: Country) -> Path:
         return self._flags_dir / f"{country.code.lower()}.png"

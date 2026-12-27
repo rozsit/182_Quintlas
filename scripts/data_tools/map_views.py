@@ -60,6 +60,27 @@ class MapViewBuilder:
         width = settings.get("width_km") or self._view_width(code, projection, focus)
         return self._export(code, projection, focus, width)
 
+    def nearest_places(self, places: list[str], count: int) -> dict[str, list[str]]:
+        """The closest places of each place, measured between the framed shapes."""
+        framed = {}
+        for code in places:
+            projection, focus = self._focus(code, self._settings.get(code, {}))
+            framed[code] = projection, shapely.transform(
+                focus.simplify(3), projection.unproject)
+        centers = np.array([projection.to_degrees(0, 0) for projection, _ in framed.values()])
+
+        nearest = {}
+        for code, (projection, _) in framed.items():
+            shapes = [projection.project(degrees) for _, degrees in framed.values()]
+            distances = shapely.distance(shapes[places.index(code)], shapes)
+            # the projection is not usable on the far side of the Earth
+            too_far = distance_km(*projection.to_degrees(0, 0),
+                                  centers[:, 0], centers[:, 1]) > 12_000
+            distances = np.where(too_far, np.inf, distances)
+            ordered = [places[i] for i in np.argsort(distances, kind="stable")]
+            nearest[code] = [other for other in ordered if other != code][:count]
+        return nearest
+
     def _focus(self, code: str, settings: dict) -> tuple[LocalProjection, BaseGeometry]:
         """The mainland and the islands near it; faraway territories are left out."""
         own = [part for part in self._parts if part.code == code]

@@ -20,6 +20,8 @@ from data_tools.sources import SourceData  # noqa: E402
 from data_tools.world_shapes import load_world  # noqa: E402
 
 MAPS_DIR = SCRIPTS.parent / "resources" / "maps"
+NEARBY_FILE = SCRIPTS.parent / "resources" / "data" / "nearby.json"
+NEARBY_COUNT = 24  # wrong answers are chosen from these
 
 
 def main(selected: list[str]) -> int:
@@ -33,6 +35,12 @@ def main(selected: list[str]) -> int:
     if unknown := set(codes) - set(places):
         print(f"Unknown code: {', '.join(sorted(unknown))}")
         return 1
+
+    print("Looking for the nearest countries ...")
+    nearby = builder.nearest_places(places, NEARBY_COUNT)
+    lines = ",\n".join(f"  {json.dumps(code)}: {json.dumps(others)}"
+                       for code, others in nearby.items())
+    NEARBY_FILE.write_text(f"{{\n{lines}\n}}\n", encoding="utf-8")
 
     MAPS_DIR.mkdir(parents=True, exist_ok=True)
     for number, code in enumerate(codes, start=1):

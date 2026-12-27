@@ -30,6 +30,9 @@ class LocalProjection:
         y = scale * (cos0 * np.sin(lat) - sin0 * np.cos(lat) * np.cos(lon))
         return np.column_stack((x, -y))
 
+    def unproject(self, points: np.ndarray) -> np.ndarray:
+        return np.array([self.to_degrees(x, y) for x, y in points])
+
     def to_degrees(self, x: float, y: float) -> tuple[float, float]:
         rho = float(np.hypot(x, y))
         if rho == 0:
